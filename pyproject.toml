@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avorion-evals"
+version = "0.1.0"
+description = "Offline agent decisions, Bridge mission audits and native Avorion flight checks"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = []
+
+[project.optional-dependencies]
+native = ["Pillow>=10"]
+
+[project.scripts]
+avorion-eval = "avorion_eval.__main__:main"
+avorion-native = "omnispace_runner.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["avorion_eval*", "omnispace_runner*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+omnispace_runner = ["*.lock.json", "mod/*.lua", "mod/*.md", "mod/data/scripts/*/*.lua"]

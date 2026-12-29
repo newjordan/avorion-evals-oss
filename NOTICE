@@ -1,0 +1,11 @@
+Avorion Evals is an independent community project.
+
+The Omnispace runner, protocol, tests, native evaluation mod and First Ship
+grading logic originate in the Avorion Bridge project. The mod credits
+Omnispace Technologies. This distribution adapts those project components
+and adds a decision suite, adapters, evidence checks and reports.
+
+The license covers the evaluation software. Avorion, its trademarks, game
+code, client, server, assets, recordings and third-party model weights are
+outside this distribution. The native mode requires your own licensed game.
+No affiliation with or endorsement by the game developer is implied.

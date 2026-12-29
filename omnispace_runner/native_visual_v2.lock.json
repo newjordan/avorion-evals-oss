@@ -1,0 +1,42 @@
+{
+  "protocol_id": "native_visual_v2",
+  "protocol_version": "2.0.0",
+  "observation": {
+    "mode": "single_current_frame",
+    "resolution": [1280, 720],
+    "frame_rate_archive_fps": 10,
+    "ui_scale": 1.0,
+    "alignment_required": true,
+    "nonce_fiducial": "8x8"
+  },
+  "action": {
+    "execution_window_ms": 2000,
+    "settle_window_ms": 250,
+    "max_events": 16,
+    "min_event_spacing_ms": 50,
+    "max_relative_pointer_delta": 512,
+    "max_memory_chars": 2000,
+    "invalid_action_policy": "atomic_no_op",
+    "repair_prompt": false
+  },
+  "timing": {
+    "state_machine": [
+      "RESET",
+      "ALIGN",
+      "SETTLE",
+      "OBSERVE",
+      "DECISION_FROZEN",
+      "APPLY",
+      "EXECUTE",
+      "SETTLE",
+      "OBSERVE"
+    ],
+    "inference_latency_counts_as_simulated_time": false
+  },
+  "allowed_keys": [
+    "W", "A", "S", "D", "Q", "E", "R", "F", "SPACE", "SHIFT", "CTRL",
+    "ALT", "TAB", "ESC", "ENTER", "1", "2", "3", "4", "5", "6", "7",
+    "8", "9", "0"
+  ],
+  "allowed_buttons": ["left", "middle", "right"]
+}
