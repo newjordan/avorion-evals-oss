@@ -72,6 +72,38 @@ class FreePlay(unittest.TestCase):
         self.assertEqual(self.read()[0]["command_status"], "invalid_action")
         self.assertFalse(any(x["cmd"] == "order" for x in self.world.calls))
 
+    def test_visible_loot_is_not_a_wreck(self):
+        original = self.world.step
+
+        def with_loot(order):
+            result = original(order)
+            if order["cmd"] == "observe":
+                result["scan"].update(loot=[{"id":"parcel"}], wrecks=[{"id":"hull"}])
+            return result
+
+        self.world.step = with_loot
+        self.play(lambda obs: encode({"action":"salvage", "target":"parcel" if obs["round"]==1 else "hull"}),2)
+        bad, good = self.read()
+        self.assertEqual(bad["command_status"], "invalid_action")
+        self.assertEqual(bad["outcome"]["code"], "wrong_kind")
+        self.assertEqual(bad["outcome"]["visible_in"], ["loot"])
+        self.assertIn("scan.wrecks", bad["outcome"]["error"])
+        self.assertEqual(good["observation"]["recent"][0]["receipt"],bad["outcome"])
+        self.assertEqual(good["command_status"], "accepted")
+        self.assertTrue(all(x.get("target")!="parcel" for x in self.world.calls))
+
+    def test_missing_target_has_its_own_feedback(self):
+        self.play(lambda obs: encode({"action":"mine","target":"gone"}))
+        self.assertEqual(self.read()[0]["outcome"]["code"],"not_in_scan")
+
+    def test_fleet_salvage_obeys_same_rules(self):
+        def client(obs):
+            if obs["round"]==1:
+                return encode({"action":"commission"})
+            return encode({"action":"fleet_order","order":"salvage","target":"I","ship":obs["escorts"][0]})
+        self.play(client,2)
+        self.assertEqual(self.read()[1]["outcome"]["eligible_in"],["wrecks"])
+
     def test_order_is_not_effect(self):
         self.play(lambda obs: b'{"action":"mine","target":"I"}')
         row = self.read()[0]

@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.4.1
+
+Freeplay now explains which scan entries are eligible for each targeted action. A visible item in the wrong category, an absent target and an incomplete scan have separate diagnostics. The next pilot observation includes the receipt. The set of valid actions is unchanged.
+
+Campaign schema `bridge-campaign-2` records these distinctions on invalid orders, with per-attempt usage when available. Regrade original journals with `campaign score` in a new directory. For exact verification of an older ledger, retain 0.4.0. The Frontier catalog and scoring are unchanged.
+
 ## 0.4.0
 
 This release combines the reviewed career and curriculum work with a new behavioral suite. The previous public version was 0.1.0.

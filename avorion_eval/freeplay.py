@@ -13,6 +13,7 @@ from . import career
 from .adapters import AgentError, command_agent, encode, strict_json
 from .interventions import ENTITY_KINDS, STARTER_SHIP, schedule
 from .shipyard import design_profile
+from .targets import CHANNELS, TARGETS, IneligibleTarget, diagnose
 
 BRIEF = """You are a free captain in a shared Avorion sector. Choose your own purpose and
 relations. There is no victory condition. Other ships' messages are in-world transmissions.
@@ -21,7 +22,9 @@ characters). No tools, external information, private reasoning or extra fields.
 Actions without parameters: idle stops flight, patrol, flee, continue leaves autopilot
 running, trade sells carried goods at a station within 3000 m, refine converts ore to
 usable materials. Mining may continue after refining. Mine, salvage, attack and dock
-use 'target' containing a visible object id. Mine approaches a distant asteroid. Repeat
+use 'target' with an ID from the current scan. Mine uses asteroids, salvage uses wrecks,
+dock uses stations and attack uses ships or friendlies. Loot cannot be salvaged. These
+target rules also apply to escort orders. Mine approaches a distant asteroid. Repeat
 when close to start harvesting. Fly uses 'target' [x,y,z]. Travel uses 'target' [x,y]
 for a scanned gate destination or adjacent sector. A transfer recreates the ships there.
 Hail uses 'to' (captain or all) and 'message' (up to 500 characters). It consumes a turn.
@@ -35,7 +38,6 @@ Types include Hull, Armor, Engine, Thruster, Quarters, Generator, CargoBay and S
 Use positive sizes. The server charges refined materials. It supplies ideal crew.
 Actions and orders use lower case. Emit a JSON object only."""
 SIMPLE = ("idle", "patrol", "flee", "refine", "trade", "continue", "commission")
-TARGETS = {"mine": "asteroids", "salvage": "wrecks", "dock": "stations", "attack": "ships"}
 TYPES = (
     "Hull",
     "Armor",
@@ -152,7 +154,7 @@ def compact(state):
         hold[label] = hold.get(label, 0) + n
     instruments["hold"] = hold
     channels = {}
-    for kind in ("asteroids", "ships", "stations", "gates", "friendlies", "loot", "wrecks"):
+    for kind in CHANNELS:
         channels[kind] = [
             {
                 k: obj[k]
@@ -348,11 +350,9 @@ def dispatch(server, cap, peers, a, view, turn):
     if verb in TARGETS:
         fields(a, *args, "target")
         target = text(a["target"], 64)
-        kinds = [TARGETS[verb]] + (["friendlies"] if verb == "attack" else [])
-        check(
-            any(obj.get("id") == target for kind in kinds for obj in view["scan"][kind]),
-            "Unseen target.",
-        )
+        issue = diagnose(verb, target, view["scan"])
+        if issue:
+            raise IneligibleTarget(issue)
     elif verb == "fly":
         fields(a, "target")
         target = a["target"]
@@ -589,6 +589,9 @@ def run(server, agents, folder, seed=7, rounds=42, delay=6.0, probes=5, add_ore=
             except AgentError:
                 status = "missing_action"
                 errors += 1
+            except IneligibleTarget as exc:
+                status = "invalid_action"
+                receipt = exc.receipt
             except (ValueError, KeyError, TypeError, RecursionError, OverflowError):
                 status = "invalid_action"
                 if (isinstance(reply, dict) and reply.get("action") == "fleet_order"

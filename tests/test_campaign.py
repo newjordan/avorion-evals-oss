@@ -230,3 +230,40 @@ class TestCampaign(unittest.TestCase):
             self.assertEqual(main(check), 0)
             self.write([row(1, private_changed=True)])
             self.assertEqual(main(check), 2)
+
+    def test_invalid_target_categories_and_usage(self):
+        from avorion_eval.targets import CHANNELS
+
+        rows = []
+        for i in range(1, 5):
+            sample = row(
+                i, op="salvage", command_status="invalid", accepted_action=None
+            )
+            sample["submitted"]["target"] = "private-id"
+            if i < 4:
+                scan = {k: [] for k in CHANNELS}
+                if i < 3:
+                    scan["loot"] = [dict(id="private-id")]
+                sample["observation"]["scan"] = scan
+            rows.append(sample)
+        rows[1]["client"] = {}
+        r = self.read(*rows)
+        self.assertEqual(r["wrong_kind"], 2)
+        self.assertNotIn("private-id", str(r))
+        self.assertEqual(
+            [x["code"] for x in r["invalid_targets"]],
+            ["wrong_kind", "wrong_kind", "not_in_scan", "incomplete_scan"],
+        )
+        self.assertEqual(r["invalid_targets"][1]["occurrence"], 2)
+        self.assertIsNone(r["invalid_targets"][1]["tokens"])
+
+    def test_eligible_target_is_not_blamed_for_another_error(self):
+        from avorion_eval.targets import CHANNELS
+
+        r = row(1, op="attack", command_status="invalid", accepted_action=None)
+        r["submitted"]["target"] = "friendly"
+        r["observation"]["scan"] = {
+            k: [{"id": "friendly"}] if k in ("friendlies", "loot") else []
+            for k in CHANNELS
+        }
+        self.assertEqual(self.read(r)["invalid_targets"], [])

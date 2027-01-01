@@ -26,6 +26,7 @@ The HTML shows two tables. **Common rounds** ends with the shortest record, incl
 | Congestion | Count pre-order holds at least 99% full with measured free and maximum volume. A full cargo hold can be deliberate. |
 | Usage | Sum available `client.usage.total_tokens` or input plus output. Cached and reasoning counts are subsets. Reject inconsistent totals and impossible subsets. Missing calls remain uncovered. No dollar estimate is inferred. |
 | Efficiency | Gross observed ore per 1,000 tokens requires positive metered usage on every round, usable ore observations, no inventory gaps and no counter discrepancy. It measures one task only. |
+| Invalid targets | Check the submitted target against the pre-order scan. The ledger separates visible objects of an ineligible kind, absent IDs and incomplete scans. It records the round, eligible channels, observed channels, occurrence count for that verb, ID and category, and available usage. It omits target IDs. Another malformed field can also invalidate the order. |
 | Survival | The last state records an explicit loss, a surviving observation or unknown. It establishes no cause of loss. |
 
 `results.json` also includes first observed gains by tier, accepted actions, command failures, paid rebuild records, unmetered round counts, observed sectors and journal digests. `verify` re-reads the original source prefix. Changed records, including fields outside the metrics, invalidate it. Neither filenames nor hashes authenticate a captain or establish a causal explanation.

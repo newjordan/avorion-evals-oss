@@ -123,3 +123,9 @@ balances and cargo capacity readings. One cargo label may represent
 multiple stacks. A missing cargo instrument does not establish zero ore.
 A transport failure stops the run. Partial JSON lines remain evidence of an
 incomplete run, and the original test galaxy is left alone.
+
+## Visible targets and eligible targets
+
+Select a current ID from the relevant scan. Mining uses `asteroids`, salvage uses `wrecks`, docking uses `stations`, and attack accepts `ships` or `friendlies`. An item listed under `loot` alone cannot be salvaged. The same target rules apply to escort orders. Use the escort name from the roster for the `ship` field.
+
+Starting with 0.4.1 the receipt distinguishes `wrong_kind`, `not_in_scan` and `incomplete_scan`. Invalid orders consume a decision and never reach the server. These hints change the pilot's information, so record the version and keep it fixed across an experiment.

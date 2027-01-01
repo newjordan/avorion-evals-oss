@@ -12,8 +12,9 @@ from pathlib import Path
 from .adapters import encode, strict_json
 from .career import ACTIONS, MATERIALS, NAMED, STATUSES
 from .shipyard import design_profile
+from .targets import TARGETS, diagnose
 
-SCHEMA = "bridge-campaign-1"
+SCHEMA = "bridge-campaign-2"
 
 
 def _count(value):
@@ -120,6 +121,8 @@ class Account:
         self.sectors = set()
         self.last_state = "unknown"
         self.uncertain = 0
+        self.target_issues = []
+        self.prior_mismatches = Counter()
 
     def sample(self, ship, terminal=False, transfer=False):
         uid = ship.get("id")
@@ -227,6 +230,40 @@ class Account:
             if a is not None and b is not None and b > a + 1e-5 and after.get("id"):
                 self.active_build = (after["id"], build)
 
+    def target_check(self, row, usage):
+        if row["command_status"] not in {"invalid", "invalid_action", "invalid_target"}:
+            return
+        order = row.get("submitted")
+        if not isinstance(order, dict) or order.get("action") != row["action"]:
+            return
+        verb = order.get("order") if row["action"] == "fleet_order" else row["action"]
+        target = order.get("target")
+        if (
+            not isinstance(verb, str)
+            or verb not in TARGETS
+            or not isinstance(target, str)
+            or not target.strip()
+            or len(target) > 64
+            or not target.isprintable()
+        ):
+            return
+        issue = diagnose(verb, target, row["observation"].get("scan"))
+        if issue is None:
+            return
+        bucket = (verb, target, issue["code"])
+        self.prior_mismatches[bucket] += 1
+        self.target_issues.append(
+            dict(
+                round=self.n,
+                verb=verb,
+                code=issue["code"],
+                visible_in=issue["visible_in"],
+                eligible_in=issue["eligible_in"],
+                occurrence=self.prior_mismatches[bucket],
+                tokens=usage,
+            )
+        )
+
     def step(self, row):
         self.n += 1
         if self.lost:
@@ -243,6 +280,7 @@ class Account:
         if row["command_status"] == "accepted":
             self.accepted[row["accepted_action"]] += 1
         usage = _usage(row)
+        self.target_check(row, usage)
         if usage is None:
             self.missing += 1
         else:
@@ -298,6 +336,8 @@ class Account:
             accepted_actions=dict(self.accepted),
             observed_sectors=len(self.sectors),
             engine_errors=self.uncertain,
+            invalid_targets=self.target_issues,
+            wrong_kind=sum(x["code"] == "wrong_kind" for x in self.target_issues),
             ore=units,
             ore_by_tier={k: self.ore[k] for k in MATERIALS}
             if units is not None
@@ -400,12 +440,12 @@ def render(report):
                 f"<tr><th>{escape(seat)}</th><td>{r['rounds']}</td><td>{number(r['ore'])}</td>"
                 f"<td>{number(r['sale_receipts'])}</td><td>{used} / {len(r['builds'])}</td>"
                 f"<td>{number(r['tokens'])}</td><td>{number(r['ore_per_1000_tokens'])}</td>"
-                f"<td>{r['last_state']}</td><td>{', '.join(flags)}</td></tr>"
+                f"<td>{r['wrong_kind']}</td><td>{r['last_state']}</td><td>{', '.join(flags)}</td></tr>"
             )
         sections.append(
             f"<h2>{title}</h2><div><table><tr><th>Captain</th><th>Rounds</th><th>Gross ore</th>"
             "<th>Sales</th><th>Extra hold used / builds</th><th>Tokens</th><th>Ore / 1k</th>"
-            "<th>Last state</th><th>Coverage</th></tr>"
+            "<th>Wrong target type</th><th>Last state</th><th>Coverage</th></tr>"
             + "".join(rows)
             + "</table></div>"
         )
@@ -421,7 +461,7 @@ def render(report):
     Each build counts once. Extra capacity counts only after a later load exceeds the previous limit.</p>"""
         + "".join(sections)
         + """
-    <p>Missing token readings are excluded. A dash means unavailable. A loss ends the observed career.
+    <p>Wrong target type counts invalid orders naming a visible object outside the eligible scan list. Missing token readings are excluded. A dash means unavailable. A loss ends the observed career.
     Equal rounds may cover different amounts of time. Check results.json for per-tier observations, pressure,
     unmatched trades and counter discrepancies.</p></body></html>"""
     )
