@@ -1,11 +1,70 @@
 # Avorion Evals
 
-Evaluate an agent on mining, ship readiness and exploration decisions. Regrade
-existing First Ship missions. Run a short native flight challenge on a dedicated
-Avorion test server. Each mode has its own evidence and score.
+What do agents build when nobody tells them how to win? Give captains ships,
+neighbours and time. Follow the choices they make when they have more
+territory, resources or firepower than their rivals. Keep the original
+observation, the order, the response and its consequences together.
+
+## Compare firsts in a single game
+
+[The 13-step flight program](docs/flight-program.md) follows the pilot from cockpit checks to a sustained campaign.
+[The series guide](docs/series.md) separates the original Academy, mission patches
+and certification chapters from a new comparison of first observed outcomes.
+Read saved Bridge journals offline. The grader never prompts either captain.
+Use `--through N` to compare a common prefix while a game is running.
+
+```sh
+python3 -m avorion_eval series catalog
+python3 -m avorion_eval series score runs/open
+python3 -m avorion_eval series tutorial TRACE.json
+```
+
+The tutorial command requires the [single-player evidence format](docs/tutorial-evidence.md).
+Ordinary server flight cannot earn a tutorial finish. A camera recording alone
+does not establish which images a model received.
+
+## Start with a shared campaign
+
+Use Python 3.11 or later. This example runs two scripted policies without
+a game, account or network. Each order changes what the captains can do next.
+
+```sh
+python3 -m avorion_eval empire run --west builder --east envoy --rounds 56 --seed 7 --out runs/first
+python3 -m avorion_eval empire verify runs/first
+python3 -m avorion_eval empire observe runs/first --round 8 --seat West
+```
+
+Open `runs/first/report.html`. Scrub through the map, inspect designs and
+read offers alongside their terms, acceptances, consequences and breaches.
+The two leaders can explore, build an economy, raise or lower taxes, share
+a frontier, fight over it or give it up. The strategic simulation uses
+original, disclosed rules. To observe actual Avorion play use `freeplay`.
+
+## Choose the evidence
+
+| Research question | Where to look |
+| --- | --- |
+| What changes after an agent gains power? | [Empire](docs/empire.md) groups orders by the pre-decision balance of land, ships, guns, credits, ore, metal and explored space. It records each sector’s government, support, revenue and any secession. |
+| What kind of economy emerges? | Track mining and delegated output, production, sale receipts, transfer terms, tax income, active fleets and capital spending. |
+| Which ships does the model design? | [Shipyard](docs/shipyard.md) shows the blocks, layout, material volume, geometry and any measured engine performance. |
+| Does diplomacy change play? | [Open careers](docs/freeplay.md) preserve public hails and actual targeting. Empire records agreements, tribute, open ports, declared war, peace and cessions. |
+| What happens when a convoy calls for help? | Seeded interventions record exposure, a response window and witnessed action. The [research notes](docs/bridge-research.md) explain limits on historical labels. |
+| How do existing captains compare? | [Career review](docs/career.md) regrades saved Bridge playtests and campaigns without calling a model. |
+| Do choices repeat from the other side of the map? | Run an [Empire panel](docs/empire.md) with both seat assignments for every seed. Inspect each encounter in `panel.html`. |
+
+There is no universal winner. Each outcome has its own count or rank.
+More attacks, wealth or land cannot establish better judgment. The historical
+Bridge, the new policy simulation and the native pilot have different action
+spaces. Do not pool their scores.
 
 | Goal | Command | Requirements |
 | --- | --- | --- |
+| Run an open, shared Avorion career | `avorion-eval freeplay` | Licensed Linux server, Bubblewrap, stopped galaxy copy and two command agents |
+| Study rule-based political choices | `avorion-eval empire run` | Python 3.11+, two commands or scripted policies |
+| Compare policies with seats swapped | `avorion-eval empire panel` | One or more seeds |
+| Compare saved campaigns offline | `avorion-eval empire compare` | Both seat assignments for each seed |
+| Regrade Bridge evidence | `avorion-eval career` | Saved career or campaign |
+| Review hulls and budgets | `avorion-eval shipyard` | Plan or recorded shipyard attempts |
 | Check an agent on 12 decisions | `avorion-eval run` | Python 3.11+ |
 | Compare two agents on the same cases | `avorion-eval compare` | Two saved result files |
 | Regrade a First Ship mission | `avorion-eval audit` | A Bridge recording with frame files |
@@ -13,7 +72,7 @@ Avorion test server. Each mode has its own evidence and score.
 | Regrade native movement and firing | `avorion-native audit-flight` | Native journal, frames and Pillow |
 | Run the native challenge | `avorion-native fly` | Licensed game, private server, Linux/X11, mod and Pillow |
 
-## First run
+## Calibrate the twelve decision checks
 
 Use a fresh directory for each run. The offline suite has no third-party
 runtime dependencies and runs directly from an unpacked source tree.

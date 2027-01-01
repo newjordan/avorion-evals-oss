@@ -1,4 +1,4 @@
-"""CLI for local decisions and mission audits. No implicit network calls."""
+"""Explore empire policy, Bridge records, ship designs and decision tests."""
 from __future__ import annotations
 
 import argparse
@@ -15,6 +15,11 @@ def _parser():
     parser = argparse.ArgumentParser(prog="avorion-eval", description=__doc__)
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="operation", required=True)
+    sub.add_parser("freeplay", help="run an open two-captain Avorion server career")
+    sub.add_parser("series", help="compare observed milestones in two saved captain journals")
+    sub.add_parser("empire", help="run a shared strategy simulation or inspect its decisions")
+    sub.add_parser("career", help="regrade multi-captain or solo Bridge campaigns")
+    sub.add_parser("shipyard", help="inspect ship designs and measured performance")
     run = sub.add_parser("run", help="evaluate an agent on seeded offline decisions")
     agents = run.add_mutually_exclusive_group(required=True)
     agents.add_argument("--baseline", choices=("reference", "idle"))
@@ -98,6 +103,19 @@ def compare(left, right):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ("empire", "career", "shipyard", "freeplay", "series"):
+        if argv[0] == "empire":
+            from .empire.__main__ import main as handler
+        elif argv[0] == "freeplay":
+            from .freeplay import main as handler
+        elif argv[0] == "series":
+            from .series import main as handler
+        elif argv[0] == "career":
+            from .career import main as handler
+        else:
+            from .shipyard import main as handler
+        return handler(argv[1:])
     args = _parser().parse_args(argv)
     if getattr(args, "seeds", None):
         args.seed = args.seeds

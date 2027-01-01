@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "avorion-evals"
-version = "0.1.0"
-description = "Offline agent decisions, Bridge mission audits and native Avorion flight checks"
+version = "0.3.0"
+description = "Empire policy experiments, Bridge career analysis, shipyards and flight checks"
 requires-python = ">=3.11"
 readme = "README.md"
 license = "MIT"
@@ -24,4 +24,5 @@ include = ["avorion_eval*", "omnispace_runner*"]
 namespaces = true
 
 [tool.setuptools.package-data]
+avorion_eval = ["bridge/commands/*.lua", "bridge/lib/*.lua"]
 omnispace_runner = ["*.lock.json", "mod/*.lua", "mod/*.md", "mod/data/scripts/*/*.lua"]

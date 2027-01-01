@@ -1,3 +1,3 @@
-"""Portable decision evaluation and Avorion Bridge recording audits."""
+"""Strategic policy experiments and evidence from Avorion Bridge."""
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"

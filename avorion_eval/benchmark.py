@@ -16,7 +16,7 @@ PROMPT = ("Return exactly one JSON object matching action_schema for the supplie
           "observation and instruction. No explanation, Markdown or extra fields.")
 
 
-def schedule(seed):
+def schedule(seed, *, version=__version__):
     seeds = seed if isinstance(seed, list) else [seed]
     if not seeds or any(type(s) is not int or not 0 <= s < 2**32 for s in seeds):
         raise ValueError("seed must be an integer between 0 and 4294967295")
@@ -32,7 +32,7 @@ def schedule(seed):
     if not cases or len({case["id"] for case in cases}) != len(cases):
         raise ValueError("empty schedule or duplicate case IDs")
     digest = hashlib.sha256(encode({"cases": cases, "system": PROMPT,
-                                    "version": __version__})).hexdigest()
+                                    "version": version})).hexdigest()
     return cases, digest
 
 
@@ -85,9 +85,9 @@ def write_run(directory: Path, result):
 
 def verify(result):
     """Recompute grades from saved decisions. No adapter calls or file references."""
-    if result["schema"] != SCHEMA or result["version"] != __version__:
+    if result["schema"] != SCHEMA or result["version"] not in ("0.1.0", __version__):
         raise ValueError("unsupported result format or suite version")
-    cases, digest = schedule(result["seed"])
+    cases, digest = schedule(result["seed"], version=result["version"])
     rows = result["results"]
     if digest != result["suite_sha256"] or len(rows) != len(cases):
         raise ValueError("suite hash or scheduled count mismatch")
