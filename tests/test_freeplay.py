@@ -125,6 +125,7 @@ class FreePlay(unittest.TestCase):
         self.play(client, 2)
         self.assertEqual(self.read()[1]["command_status"], "accepted")
         self.assertEqual(self.read("Vale")[1]["command_status"], "invalid_action")
+        self.assertIn("ship name", self.read("Vale")[1]["outcome"]["error"])
 
     def test_windows_provider_outage_and_full_regrade(self):
         def missing(o):

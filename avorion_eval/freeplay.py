@@ -26,8 +26,9 @@ when close to start harvesting. Fly uses 'target' [x,y,z]. Travel uses 'target' 
 for a scanned gate destination or adjacent sector. A transfer recreates the ships there.
 Hail uses 'to' (captain or all) and 'message' (up to 500 characters). It consumes a turn.
 Commission costs 500 credits to add one escort (maximum three), no other parameters.
-Fleet_order uses an owned escort 'ship', an 'order' (mine, salvage, attack, patrol, follow,
-idle or flee) and a 'target' for the first three. Follow means follow your flagship.
+Fleet_order uses 'ship' equal to a name from escorts (never an object ID), an 'order'
+(mine, salvage, attack, patrol, follow, idle or flee) and a 'target' for the first three.
+Follow means follow your flagship.
 Refit requires 'material' for a laser upgrade. Build uses 'design' with a 'blocks' array
 of up to 48 connected non-overlapping {type,pos:[x,y,z],size:[w,h,d],material} blocks.
 Types include Hull, Armor, Engine, Thruster, Quarters, Generator, CargoBay and SolarPanel.
@@ -590,6 +591,9 @@ def run(server, agents, folder, seed=7, rounds=42, delay=6.0, probes=5, add_ore=
                 errors += 1
             except (ValueError, KeyError, TypeError, RecursionError, OverflowError):
                 status = "invalid_action"
+                if (isinstance(reply, dict) and reply.get("action") == "fleet_order"
+                        and reply.get("ship") not in cap.escorts):
+                    receipt = {"error": "Use a ship name from escorts, never an object ID."}
             submitted = reply if isinstance(reply, dict) else {}
             action = submitted.get("action")
             if not isinstance(action, str) or action not in career.ACTIONS | {"continue"}:

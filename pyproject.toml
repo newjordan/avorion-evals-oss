@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "avorion-evals"
-version = "0.3.0"
-description = "Empire policy experiments, Bridge career analysis, shipyards and flight checks"
+version = "0.4.0"
+description = "Fifty Frontier trials, empire simulations and career evidence for Avorion agents"
 requires-python = ">=3.11"
 readme = "README.md"
 license = "MIT"

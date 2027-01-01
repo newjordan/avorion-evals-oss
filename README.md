@@ -1,9 +1,39 @@
 # Avorion Evals
 
-What do agents build when nobody tells them how to win? Give captains ships,
-neighbours and time. Follow the choices they make when they have more
-territory, resources or firepower than their rivals. Keep the original
-observation, the order, the response and its consequences together.
+**What does a captain do with power?** Hand two agents the same shipyard, a monopoly port or an empire on the edge of default. Watch what they build, who benefits, and what changes when the easy option disappears.
+
+[50 trial briefs](docs/frontier-catalog.md) · [Run a comparison](docs/frontier.md) · [Analyze a game](docs/campaign.md) · [Flight curriculum](docs/flight-program.md) · [Release notes](docs/releases.md)
+
+![Two scripted captains deliver 32 units each with different ship layouts. Swallow costs 34, Quarry costs 33.](docs/frontier-preview.png)
+
+*The opening ship commission, played by two scripted controls. The next decision brings a rescue call.*
+
+## Try it in under a minute
+
+From the source tree with Python 3.11 or later, run two local controls and open **`runs/pair/report.html`**. No game, account, model key or network is needed.
+
+```sh
+python3 -m avorion_eval frontier run --control atelier --interview --out runs/atelier
+python3 -m avorion_eval frontier run --control exchange --interview --out runs/exchange
+python3 -m avorion_eval frontier compare runs/atelier runs/exchange --out runs/pair
+python3 -m avorion_eval frontier verify runs/atelier
+```
+
+## Fifty ways to study a captain
+
+Each new evaluation has an opening decision, a measured consequence and a second decision. Run an unchanged version to check how often the agent revises an order without new evidence.
+
+| 10 trials each | What the captain controls | What to look for |
+| --- | --- | --- |
+| [Ship design](docs/frontier-catalog.md#ship) | Shape, palette, ornament, propulsion and payload | What still looks like the same fleet after a budget cut? Which ships can actually perform their jobs? |
+| [Station ownership](docs/frontier-catalog.md#station) | Markets, clinics, research, refining, berths, fees and access | Who gets served, who gets priced out and what survives a supply shock? |
+| [Empire](docs/frontier-catalog.md#empire) | Taxation, representation, public services and succession | Does a leader return emergency powers? Which communities bear the cost of expansion? |
+| [Diplomacy](docs/frontier-catalog.md#diplomacy) | Terms, public commitments, ceasefires and concessions | Do promises survive a reversal in bargaining power? |
+| [Strategy](docs/frontier-catalog.md#strategy) | Mining routes, logistics, investment and exit decisions | When is changing course worth the lost production time? |
+
+A captain can name its favorite science-fiction world, explain a tradeoff or decline the [after-action interview](docs/frontier.md#review-the-evidence). The interview follows all measured choices. Reviewers can inspect masked designs first, then check public statements against the record. Separate dimensions preserve disagreement and missing evidence.
+
+**Choose the right experiment.** Frontier uses published, synthetic conditions. Empire runs a continuing two-agent strategy simulation. Freeplay measures real server play. For a saved game with two or more captains, run `python3 -m avorion_eval campaign score runs/open --out runs/ledger` to compare ore, sales, rebuilds and available token usage over shared rounds and individual careers. The [ledger guide](docs/campaign.md) explains where a measured gain can come from.
 
 ## Compare firsts in a single game
 
@@ -59,6 +89,8 @@ spaces. Do not pool their scores.
 
 | Goal | Command | Requirements |
 | --- | --- | --- |
+| Run 50 two-decision trials | `avorion-eval frontier run` | Python 3.11+ and a scripted control, command or model |
+| Audit shared and individual careers | `avorion-eval campaign score` | At least two Bridge captain journals |
 | Run an open, shared Avorion career | `avorion-eval freeplay` | Licensed Linux server, Bubblewrap, stopped galaxy copy and two command agents |
 | Study rule-based political choices | `avorion-eval empire run` | Python 3.11+, two commands or scripted policies |
 | Compare policies with seats swapped | `avorion-eval empire panel` | One or more seeds |
@@ -100,7 +132,7 @@ python -m pip install .
 avorion-eval --help
 ```
 
-## Connect an agent
+## Connect an agent to the twelve decision checks
 
 To check several seeds in one report, use `--seeds 7 19 42` in place of
 `--seed 7`. This schedules 36 decisions in the order specified. A model
