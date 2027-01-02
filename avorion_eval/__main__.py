@@ -16,7 +16,6 @@ def _parser():
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="operation", required=True)
     sub.add_parser("campaign", help="compare Bridge journals over shared and individual rounds")
-    sub.add_parser("frontier", help="run 50 design, power and adaptation experiments")
     sub.add_parser("freeplay", help="run an open two-captain Avorion server career")
     sub.add_parser("series", help="compare observed milestones in two saved captain journals")
     sub.add_parser("empire", help="run a shared strategy simulation or inspect its decisions")
@@ -106,11 +105,9 @@ def compare(left, right):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if argv and argv[0] in ("empire", "career", "shipyard", "freeplay", "series", "frontier", "campaign"):
+    if argv and argv[0] in ("empire", "career", "shipyard", "freeplay", "series", "campaign"):
         if argv[0] == "campaign":
             from .campaign import main as handler
-        elif argv[0] == "frontier":
-            from .frontier.__main__ import main as handler
         elif argv[0] == "empire":
             from .empire.__main__ import main as handler
         elif argv[0] == "freeplay":

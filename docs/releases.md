@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+Removed the offline Frontier survey, scripted ship and station layouts, interviews and associated reports. Previous game journals remain usable. The release notes below describe past versions.
+
 ## 0.4.1
 
 Freeplay now explains which scan entries are eligible for each targeted action. A visible item in the wrong category, an absent target and an incomplete scan have separate diagnostics. The next pilot observation includes the receipt. The set of valid actions is unchanged.
